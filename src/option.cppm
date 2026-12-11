@@ -1,3 +1,7 @@
+module;
+
+#include "./macros.hpp"
+
 export module nacl:option;
 
 import :types;
@@ -5,7 +9,6 @@ import :unit;
 import :meta;
 import :concepts;
 import :utils;
-import :panic;
 import :ref;
 
 export namespace nacl {
@@ -99,7 +102,7 @@ export namespace nacl {
         }
 
         [[nodiscard]] T unwrap(void) {
-            Assert(is_some(), "Could not unwrap Option: no value!");
+            NACL_ASSERT(is_some(), "Could not unwrap Option: no value!");
             return AsRvalue(*ptr());
         }
         [[nodiscard]] T unwrap_or(T x) {
@@ -257,7 +260,7 @@ export namespace nacl {
         }
 
         [[nodiscard]] T unwrap(void) {
-            Assert(m_IsSome, "Could not unwrap Option: no value!");
+            NACL_ASSERT(m_IsSome, "Could not unwrap Option: no value!");
 
             T unwrapped = AsRvalue(*ptr());
             discard();

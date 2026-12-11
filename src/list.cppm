@@ -7,7 +7,6 @@ export module nacl:list;
 import :types;
 import :tags;
 import :meta;
-import :panic;
 import :utils;
 import :ref;
 import :array_iterators;
@@ -156,7 +155,7 @@ export namespace nacl {
         }
 
         void reserve(usize new_capacity) {
-            Assert(new_capacity > m_Length,
+            NACL_ASSERT(new_capacity > m_Length,
                 "Could not reserve memory for List: new capacity is less than current length!"
             );
             if (new_capacity == m_Capacity)

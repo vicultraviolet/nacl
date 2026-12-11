@@ -1,8 +1,11 @@
+module;
+
+#include "./macros.hpp"
+
 export module nacl:ref;
 
 import :types;
 import :concepts;
-import :panic;
 import :utils;
 
 export namespace nacl {
@@ -16,7 +19,7 @@ export namespace nacl {
         }
 
         [[nodiscard]] static constexpr Ref Of(T* data) {
-            Assert(data, "Failed to create Ref from ptr: Null ptr!");
+            NACL_ASSERT(data, "Failed to create Ref from ptr: Null ptr!");
             return Ref(data);
         }
 
@@ -46,11 +49,11 @@ export namespace nacl {
 
         [[nodiscard]] constexpr T* ptr(void) const { return m_Data; }
 		[[nodiscard]] constexpr T& operator*(void) const {
-    		Assert(m_Data, "Failed to dereference Ref: Null ptr!");
+    		NACL_ASSERT(m_Data, "Failed to dereference Ref: Null ptr!");
     		return *m_Data;
 		}
 		[[nodiscard]] constexpr T* operator->(void) const {
-    		Assert(m_Data, "Failed to dereference Ref: Null ptr!");
+    		NACL_ASSERT(m_Data, "Failed to dereference Ref: Null ptr!");
     		return m_Data;
 		}
 
@@ -85,7 +88,7 @@ export namespace nacl {
         using ValueType = T;
     public:
         [[nodiscard]] static constexpr Ref Of(T* data) {
-            Assert(data, "Failed to create Ref from ptr: Null ptr!");
+            NACL_ASSERT(data, "Failed to create Ref from ptr: Null ptr!");
             return Ref(data);
         }
 

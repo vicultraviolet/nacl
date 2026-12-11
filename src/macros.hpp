@@ -8,4 +8,14 @@
     #define NACL_NO_UNIQUE_ADDRESS
 #endif
 
+#define NACL_PANIC(msg) throw msg
+
+#define NACL_VERIFY(x, err) if (!(x)) NACL_PANIC(err)
+
+#ifndef NACL_CONFIG_DISTRIBUTION
+    #define NACL_ASSERT(x, err) NACL_VERIFY(x, err)
+#else
+    #define NACL_ASSERT(x, err)
+#endif
+
 #endif // NACL_MACROS_HPP

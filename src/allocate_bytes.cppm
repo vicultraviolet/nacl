@@ -1,6 +1,9 @@
+module;
+
+#include "./macros.hpp"
+
 export module nacl:allocate_bytes;
 
-import :panic;
 import :allocate_aligned;
 import :ref;
 import :option;
@@ -9,7 +12,7 @@ import :utils;
 export namespace nacl {
     [[nodiscard]] inline Ref<ubyte> AllocateBytes(usize size, usize alignment) {
         void* ptr = AllocateAligned(size, alignment);
-        Assert(ptr, "Bad alloc!");
+        NACL_ASSERT(ptr, "Bad alloc!");
         return RefOf(Transmute<ubyte*>(ptr));
     }
 

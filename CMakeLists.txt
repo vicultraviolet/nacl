@@ -64,7 +64,6 @@ target_sources(nacl PUBLIC
   src/tags.cppm
   src/meta.cppm
   src/concepts.cppm
-  src/panic.cppm
   src/utils.cppm
   src/sequence.cppm
   src/tuple.cppm
