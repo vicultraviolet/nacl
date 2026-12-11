@@ -1,4 +1,5 @@
 #ifndef NACL_MACROS_HPP
+#define NACL_MACROS_HPP
 
 #if defined(__has_cpp_attribute) && __has_cpp_attribute(msvc::no_unique_address)
     #define NACL_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
@@ -10,7 +11,7 @@
 
 #define NACL_PANIC(msg) throw msg
 
-#define NACL_VERIFY(x, err) if (!(x)) NACL_PANIC(err)
+#define NACL_VERIFY(x, err) do { if (!(x)) NACL_PANIC(err); } while (0)
 
 #ifndef NACL_CONFIG_DISTRIBUTION
     #define NACL_ASSERT(x, err) NACL_VERIFY(x, err)
