@@ -5,6 +5,7 @@ export import :types;
 export import :tags;
 export import :meta;
 export import :concepts;
+export import :niche;
 export import :utils;
 export import :sequence;
 export import :tuple;

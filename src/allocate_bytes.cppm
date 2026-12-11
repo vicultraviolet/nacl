@@ -30,6 +30,6 @@ export namespace nacl {
     }
 
     inline void TryDeallocateBytes(Option<Ref<ubyte>> ref) noexcept {
-        ref.map(DeallocateBytes);
+        ref.if_some(DeallocateBytes);
     }
 } // export namespace nacl

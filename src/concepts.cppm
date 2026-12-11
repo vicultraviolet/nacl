@@ -51,12 +51,6 @@ export namespace nacl {
         };
 
         template<typename T>
-        concept Optional = requires(const T t) {
-            { T::_None() } -> Same<T>;
-            { t._is_some() } -> Same<bool>;
-        };
-
-        template<typename T>
         concept Readable = requires(T x) {
             typename T::ValueType;
             { *x } -> Convertible<typename T::ValueType>;
