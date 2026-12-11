@@ -50,32 +50,52 @@ export namespace nacl {
         constexpr bool IsVoid = is_void<T>::value;
 
         template<typename T>
-        struct is_lvalue_reference : is_same<T, T&> {};
+        struct is_lvalue_reference     : false_type {};
+        template<typename T>
+        struct is_lvalue_reference<T&> : true_type  {};
         template<typename T>
         constexpr bool IsLvalueReference = is_lvalue_reference<T>::value;
 
         template<typename T>
-        struct is_rvalue_reference : is_same<T, T&&> {};
+        struct is_rvalue_reference      : false_type {};
+        template<typename T>
+        struct is_rvalue_reference<T&&> : true_type  {};
         template<typename T>
         constexpr bool IsRvalueReference = is_rvalue_reference<T>::value;
 
         template<typename T>
-        struct is_const_reference : is_same<T, const T&> {};
+        struct is_reference      : false_type {};
         template<typename T>
-        constexpr bool IsConstReference = is_const_reference<T>::value;
-
+        struct is_reference<T&>  : true_type  {};
         template<typename T>
-        struct is_const : is_one_of<T, const T, const volatile T> {};
-        template<typename T>
-        constexpr bool IsConst = is_const<T>::value;
-
-        template<typename T>
-        struct is_reference : is_one_of<T, T&, T&&, const T&, const T&&> {};
+        struct is_reference<T&&> : true_type  {};
         template<typename T>
         constexpr bool IsReference = is_reference<T>::value;
 
         template<typename T>
-        struct is_ptr : is_one_of<T, T*, T* const, T* volatile, T* const volatile> {};
+        struct is_const          : false_type {};
+        template<typename T>
+        struct is_const<const T> : true_type  {};
+        template<typename T>
+        constexpr bool IsConst = is_const<T>::value;
+
+        template<typename T>
+        struct is_const_reference           : false_type {};
+        template<typename T>
+        struct is_const_reference<const T&> : true_type  {};
+        template<typename T>
+        constexpr bool IsConstReference = is_const_reference<T>::value;
+
+        template<typename T>
+        struct is_ptr : false_type {};
+        template<typename T>
+        struct is_ptr<T*> : true_type {};
+        template<typename T>
+        struct is_ptr<T* const> : true_type {};
+        template<typename T>
+        struct is_ptr<T* volatile> : true_type {};
+        template<typename T>
+        struct is_ptr<T* const volatile> : true_type {};
         template<typename T>
         constexpr bool IsPtr = is_ptr<T>::value;
 
