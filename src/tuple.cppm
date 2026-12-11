@@ -114,7 +114,7 @@ export namespace nacl {
     }
     template<concepts::Maker... Args>
     [[nodiscard]] auto NewTupleFrom(Args&&... args) {
-        return Tuple<typename Args::ResultOf...>::NewFrom(Preserve<Args>(args)...);
+        return Tuple<typename meta::RemoveReference<Args>::ResultOf...>::NewFrom(Preserve<Args>(args)...);
     }
 
     namespace meta {
