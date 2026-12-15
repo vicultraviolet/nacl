@@ -13,4 +13,10 @@ export namespace nacl {
             { NicheTraits<T>::IsSome(x) } -> Same<bool>;
         };
     } // namespace concepts
+
+    template<typename T>
+    struct NicheTraits<T*> {
+        static constexpr T* None(void) { return nullptr; }
+        static constexpr bool IsSome(T* x) { return x != nullptr; }
+    };
 } // export namespace nacl
