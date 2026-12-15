@@ -37,7 +37,9 @@ export namespace nacl {
             return Box(data);
         }
 
-        ~Box(void) { discard(); }
+        ~Box(void) {
+            AsRvalue(*this).discard();
+        }
 
         Box(const Box& other) = delete;
         Box& operator=(const Box& other) = delete;
@@ -45,7 +47,7 @@ export namespace nacl {
         Box(Box&& other) : m_Data(AsRvalue(other.m_Data)) {}
         Box& operator=(Box&& other) {
             if (this != &other) {
-                discard();
+                AsRvalue(*this).discard();
                 m_Data = AsRvalue(other.m_Data);
             }
             return *this;
@@ -53,32 +55,27 @@ export namespace nacl {
 
         template<typename U> requires concepts::BaseOf<U, T>
 		[[nodiscard]] constexpr operator Box<U>(void) && {
-		    Ref<T> data = m_Data;
-			m_Data = Ref<T>::_None();
+		    Ref<T> data = AsRvalue(*this).release();
 			Ref<U> converted_data = As<Ref<U>>(data);
     		return Box<U>::Of(converted_data);
 		}
 
-		// WARNING: use carefully!
-        void discard(void) {
-            if (m_Data._is_some()) {
+        void discard(void) && {
+            if (NicheTraits<Ref<T>>::IsSome(m_Data)) {
                 auto allocator = Allocator<T>::New();
                 allocator.destruct(m_Data);
                 allocator.dealloc(m_Data, 1);
-                m_Data = Ref<T>::_None();
+                m_Data = NicheTraits<Ref<T>>::None();
             }
         }
-        // WARNING: use carefully!
-        [[nodiscard]] Ref<T> release(void) {
+        [[nodiscard]] Ref<T> release(void) && {
             Ref<T> data = m_Data;
-            m_Data = Ref<T>::_None();
+            m_Data = NicheTraits<Ref<T>>::None();
             return data;
         }
-        // WARNING: use carefully!
-        [[nodiscard]] T take(void) {
-            Assert(_is_some(), "Could not take from Box: Invalid Box!");
+        [[nodiscard]] T take(void) && {
             T value = AsRvalue(*m_Data);
-            discard();
+            AsRvalue(*this).discard();
             return value;
         }
 
@@ -100,13 +97,22 @@ export namespace nacl {
 		[[nodiscard]] constexpr bool operator!=(const Box& other) const {
     		return m_Data != other.m_Data;
 		}
-
-        [[nodiscard]] static Box _None(void) { return Box(Ref<T>::_None()); }
-        [[nodiscard]] constexpr bool _is_some(void) const { return m_Data._is_some(); }
     private:
         explicit Box(Ref<T> ref) : m_Data(ref) {}
+
+        friend struct NicheTraits<Box<T>>;
     private:
         Ref<T> m_Data;
+    };
+
+    template<typename T>
+    struct NicheTraits<Box<T>> {
+        static constexpr Box<T> None(void) {
+            return Box(NicheTraits<Ref<T>>::None());
+        }
+        static constexpr bool IsSome(const Box<T>& x) {
+            return NicheTraits<Ref<T>>::IsSome(x.m_Data);
+        }
     };
 
     template<typename To, typename From>
@@ -115,7 +121,7 @@ export namespace nacl {
         if (to.is_none()) {
             return None();
         } else {
-            (void)from.release();
+            (void)AsRvalue(from).release();
             return SomeWith(Box<To>::New, to.unwrap());
         }
 	}
