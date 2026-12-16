@@ -45,11 +45,10 @@ export namespace nacl {
 		[[nodiscard]] constexpr bool operator< (This other) const { return m_Ptr <  other.m_Ptr; }
 		[[nodiscard]] constexpr bool operator>=(This other) const { return m_Ptr >= other.m_Ptr; }
 		[[nodiscard]] constexpr bool operator<=(This other) const { return m_Ptr <= other.m_Ptr; }
-
-		[[nodiscard]] static auto _None(void) { return This(nullptr); }
-		[[nodiscard]] constexpr bool _is_some(void) const { return m_Ptr; }
 	private:
     	explicit constexpr ArrayIterator(ValueType* ptr) : m_Ptr(ptr) {}
+
+        friend struct NicheTraits<This>;
 	private:
 	    ValueType* m_Ptr;
     };
@@ -95,11 +94,10 @@ export namespace nacl {
 		[[nodiscard]] constexpr bool operator< (This other) const { return m_Ptr <  other.m_Ptr; }
 		[[nodiscard]] constexpr bool operator>=(This other) const { return m_Ptr >= other.m_Ptr; }
 		[[nodiscard]] constexpr bool operator<=(This other) const { return m_Ptr <= other.m_Ptr; }
-
-		[[nodiscard]] static auto _None(void) { return This(nullptr); }
-		[[nodiscard]] constexpr bool _is_some(void) const { return m_Ptr; }
 	private:
         explicit constexpr ArrayConstIterator(ValueType* ptr) : m_Ptr(ptr) {}
+
+        friend struct NicheTraits<This>;
 	private:
 	    ValueType* m_Ptr;
     };
@@ -145,11 +143,10 @@ export namespace nacl {
 		[[nodiscard]] constexpr bool operator< (This other) const { return other.m_Ptr <  m_Ptr; }
 		[[nodiscard]] constexpr bool operator>=(This other) const { return other.m_Ptr >= m_Ptr; }
 		[[nodiscard]] constexpr bool operator<=(This other) const { return other.m_Ptr <= m_Ptr; }
-
-		[[nodiscard]] static auto _None(void) { return This(nullptr); }
-		[[nodiscard]] constexpr bool _is_some(void) const { return m_Ptr; }
 	private:
     	explicit constexpr ArrayReverseIterator(ValueType* ptr) : m_Ptr(ptr) {}
+
+        friend struct NicheTraits<This>;
 	private:
 	    ValueType* m_Ptr;
     };
@@ -195,12 +192,23 @@ export namespace nacl {
 		[[nodiscard]] constexpr bool operator< (This other) const { return other.m_Ptr <  m_Ptr; }
 		[[nodiscard]] constexpr bool operator>=(This other) const { return other.m_Ptr >= m_Ptr; }
 		[[nodiscard]] constexpr bool operator<=(This other) const { return other.m_Ptr <= m_Ptr; }
-
-		[[nodiscard]] static auto _None(void) { return This(nullptr); }
-		[[nodiscard]] constexpr bool _is_some(void) const { return m_Ptr; }
 	private:
     	explicit constexpr ArrayConstReverseIterator(ValueType* ptr) : m_Ptr(ptr) {}
+
+        friend struct NicheTraits<This>;
 	private:
 	    ValueType* m_Ptr;
     };
+
+    #define IMPL_NICHE_TRAITS(type) \
+    template<typename T> \
+    struct NicheTraits<type<T>> { \
+        static constexpr type<T> None(void) { return type<T>(nullptr); } \
+        static constexpr bool IsSome(type<T> x) { return x.m_Ptr != nullptr; } \
+    }
+
+    IMPL_NICHE_TRAITS(ArrayIterator);
+    IMPL_NICHE_TRAITS(ArrayConstIterator);
+    IMPL_NICHE_TRAITS(ArrayReverseIterator);
+    IMPL_NICHE_TRAITS(ArrayConstReverseIterator);
 } // export namespace nacl
