@@ -11,6 +11,14 @@ export inline void operator delete(void*, void*) noexcept {}
 
 export namespace nacl {
     template<typename T>
+    [[nodiscard]] constexpr T Absolute(T x) {
+        if (x > 0)
+            return x;
+        else
+            return -x;
+    }
+
+    template<typename T>
     [[nodiscard]] constexpr T&& Preserve(meta::RemoveReference<T>& x) noexcept {
         return static_cast<T&&>(x);
     }

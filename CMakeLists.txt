@@ -78,6 +78,7 @@ target_sources(nacl PUBLIC
   src/box.cppm
   src/array_iterators.cppm
   src/slice.cppm
+  src/subrange.cppm
   src/list.cppm
   src/fixed_list.cppm
   src/bounded_list.cppm

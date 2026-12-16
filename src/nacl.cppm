@@ -19,6 +19,7 @@ export import :aligned_heap_allocator;
 export import :box;
 export import :array_iterators;
 export import :slice;
+export import :subrange;
 export import :list;
 export import :fixed_list;
 export import :bounded_list;
