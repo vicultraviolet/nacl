@@ -23,3 +23,7 @@ export import :subrange;
 export import :list;
 export import :fixed_list;
 export import :bounded_list;
+export import :utf8;
+export import :chars;
+export import :string_slice;
+export import :string;

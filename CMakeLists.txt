@@ -82,5 +82,9 @@ target_sources(nacl PUBLIC
   src/list.cppm
   src/fixed_list.cppm
   src/bounded_list.cppm
+  src/utf8.cppm
+  src/chars.cppm
+  src/string_slice.cppm
+  src/string.cppm
   src/nacl.cppm
 )

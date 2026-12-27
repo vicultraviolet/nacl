@@ -1,5 +1,7 @@
 export module nacl:meta;
 
+import :types;
+
 export namespace nacl {
     namespace meta {
         template<typename T>
@@ -222,5 +224,10 @@ export namespace nacl {
         > {};
         template<typename F, typename... Args>
         using ResultOf = typename result_of<F, Args...>::type;
+
+        template<typename T>
+        struct is_character : is_one_of<RemoveConst<T>, char, ubyte, utf8char> {};
+        template<typename T>
+        constexpr bool IsCharacter = is_character<T>::value;
     } // namespace meta
 } // export namespace nacl

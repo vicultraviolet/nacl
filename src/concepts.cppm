@@ -115,5 +115,8 @@ export namespace nacl {
         concept Maker = requires(T x) {
             { x.make() };
         };
+
+        template<typename T>
+        concept Character = meta::IsCharacter<T>;
     } // namespace concepts
 } // export namespace nacl
