@@ -59,7 +59,7 @@ export namespace nacl {
             return list;
         }
 
-        ~BoundedList(void) { clear(); }
+        constexpr ~BoundedList(void) { clear(); }
 
         BoundedList(const BoundedList& other)
         : BoundedList() {
@@ -122,7 +122,7 @@ export namespace nacl {
             m_Length--;
         }
 
-        void clear(void) {
+        constexpr void clear(void) {
             for (auto it = rbegin(); it != rend(); it++)
                 it->~T();
 

@@ -24,31 +24,32 @@ export namespace nacl {
         >;
         using ConstReverseIterator = ArrayConstReverseIterator<Slice>;
     public:
-        [[nodiscard]] static Slice Empty(void) { return Slice(nullptr, 0); }
-        [[nodiscard]] static Slice Default(void) { return Slice(nullptr, 0); }
+        [[nodiscard]] static constexpr Slice Empty(void) {
+            return Slice(nullptr, 0);
+        }
 
-        [[nodiscard]] static Slice New(Ref<T> data, usize length) {
+        [[nodiscard]] static constexpr Slice New(Ref<T> data, usize length) {
             return Slice(data.ptr(), length);
         }
-        [[nodiscard]] static Slice New(T* data, usize length) {
+        [[nodiscard]] static constexpr Slice New(T* data, usize length) {
             return Slice(data, length);
         }
 
         template<typename Container>
-        [[nodiscard]] static Slice Of(Container&& container) {
+        [[nodiscard]] static constexpr Slice Of(Container&& container) {
             return Slice(
                 Preserve<Container>(container).ptr(),
                 Preserve<Container>(container).length()
             );
         }
 
-        ~Slice(void) = default;
+        constexpr ~Slice(void) = default;
 
-        Slice(const Slice& other)
+        constexpr Slice(const Slice& other)
         : m_Data(other.m_Data),
           m_Length(other.m_Length)
         {}
-        Slice& operator=(const Slice& other) {
+        constexpr Slice& operator=(const Slice& other) {
             if (this != &other) {
                 m_Data = other.m_Data;
                 m_Length = other.m_Length;
@@ -66,6 +67,10 @@ export namespace nacl {
                 m_Length = Exchange(other.m_Length, 0);
             }
             return *this;
+        }
+
+        [[nodiscard]] constexpr Slice<T> sub(isize begin, isize end) const {
+            return New(m_Data + begin, m_Length - begin - end);
         }
 
         [[nodiscard]] constexpr auto at(usize i) const {
@@ -86,7 +91,7 @@ export namespace nacl {
         [[nodiscard]] constexpr T* ptr(void) const { return m_Data; }
         [[nodiscard]] constexpr usize length(void) const { return m_Length; }
 
-        [[nodiscard]] constexpr Ref<T> ref(void) const { return RefFromPtr(m_Data); }
+        [[nodiscard]] constexpr Ref<T> ref(void) const { return RefOf(m_Data); }
         [[nodiscard]] constexpr bool is_empty(void) const { return m_Length == 0; }
 
         template <typename U> requires meta::IsConvertible<T(*)[], U(*)[]>
@@ -99,7 +104,7 @@ export namespace nacl {
 		    return Slice<U>::New(Transmute<U*>(m_Data), m_Length);
 		}
     private:
-        Slice(T* data, usize length)
+        constexpr Slice(T* data, usize length)
         : m_Data(data), m_Length(length)
         {}
     private:

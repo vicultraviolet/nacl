@@ -1,6 +1,7 @@
 export module nacl:subrange;
 
 import :types;
+import :meta;
 import :concepts;
 import :niche;
 import :utils;
@@ -96,7 +97,7 @@ export namespace nacl {
     		return Subrange<It2>::New(m_Begin, m_End);
 		}
     private:
-        Subrange(It&& begin, It&& end)
+        constexpr Subrange(It&& begin, It&& end)
         : m_Begin(Preserve<It>(begin)),
           m_End(Preserve<It>(end))
         {}
@@ -121,8 +122,12 @@ export namespace nacl {
     };
 
     template<typename It>
-    [[nodiscard]] constexpr Subrange<It> NewSubrange(It&& begin, It&& end) {
-        return Subrange<It>::New(Preserve<It>(begin), Preserve<It>(end));
+    [[nodiscard]] constexpr auto NewSubrange(It&& begin, It&& end) {
+        using IterType = meta::RemoveConst<meta::RemoveReference<It>>;
+        return Subrange<IterType>::New(
+            Preserve<IterType>(begin),
+            Preserve<IterType>(end)
+        );
     }
 
     template<typename T>

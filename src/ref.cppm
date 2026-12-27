@@ -52,7 +52,7 @@ export namespace nacl {
     		return Ref<U>(Transmute<U*>(m_Data));
 		}
     private:
-        explicit Ref(T* data) : m_Data(data) {}
+        constexpr Ref(T* data) : m_Data(data) {}
 
         template<typename U>
         friend class Ref;
@@ -92,7 +92,7 @@ export namespace nacl {
     		return Ref<U>(Transmute<U*>(m_Data));
 		}
     private:
-        explicit Ref(T* data) : m_Data(data) {}
+        constexpr Ref(T* data) : m_Data(data) {}
 
         template<typename U>
         friend class Ref;

@@ -44,16 +44,16 @@ export namespace nacl {
             );
         }
 
-        ~NicheStorage(void) {
+        constexpr ~NicheStorage(void) {
             DestructAt(&m_Value);
         }
 
         void reset(void) { m_Value = Traits::None(); }
 
-        NicheStorage(const NicheStorage& other)
+        constexpr NicheStorage(const NicheStorage& other)
         : m_Value(other.m_Value)
         {}
-        NicheStorage& operator=(const NicheStorage& other) {
+        constexpr NicheStorage& operator=(const NicheStorage& other) {
             m_Value = other.m_Value;
             return *this;
         }
@@ -104,16 +104,16 @@ export namespace nacl {
             }
         }
 
-        ~FlagStorage(void) { reset(); }
+        constexpr ~FlagStorage(void) { reset(); }
 
-        FlagStorage(const FlagStorage& other)
+        constexpr FlagStorage(const FlagStorage& other)
         : m_IsSome(false) {
             if (other.m_IsSome) {
                 ConstructAt(&m_Value, other.m_Value);
                 m_IsSome = true;
             }
         }
-        FlagStorage& operator=(const FlagStorage& other) {
+        constexpr FlagStorage& operator=(const FlagStorage& other) {
             if (this == &other)
                 return *this;
 
