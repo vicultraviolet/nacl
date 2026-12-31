@@ -81,7 +81,9 @@ export namespace nacl {
 
             return None();
         }
-        [[nodiscard]] constexpr bool contains(Subrange<It> needle) { return find().is_some(); }
+        [[nodiscard]] constexpr bool contains(Subrange<It> needle) {
+            return find(needle).is_some();
+        }
 
         [[nodiscard]] constexpr Iterator at(usize i) const { return m_Begin + i; }
         [[nodiscard]] constexpr Iterator begin(void) const { return m_Begin; }
