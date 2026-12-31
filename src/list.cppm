@@ -171,12 +171,12 @@ export namespace nacl {
             for (usize i = 0; i < m_Length; i++) {
                 auto current_item = RefOf(new_data.ptr() + i);
                 m_Allocator.construct(current_item, AsRvalue(m_Data[i]));
+                m_Allocator.destruct(RefOf(m_Data + i));
             }
 
-            if (m_Data) {
-                clear();
+            if (m_Data)
                 m_Allocator.dealloc(RefOf(m_Data), m_Capacity);
-            }
+
             m_Capacity = new_capacity;
             m_Data = new_data.ptr();
         }
