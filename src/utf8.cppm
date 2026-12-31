@@ -31,10 +31,14 @@ export namespace nacl {
 
             return 0;
         }
+        // bytes that belong to the character at `ptr`: never 0, never past `end`
         template<concepts::Character T>
-        [[nodiscard]] constexpr usize GetCharStep(T c) {
-            usize length = GetCharLength(c);
-            return length == 0 ? 1 : length;
+        [[nodiscard]] constexpr usize GetCharStep(const T* ptr, const T* end) {
+            usize length = GetCharLength(*ptr);
+            usize step = 1;
+            while (step < length && ptr + step != end && ((ubyte)ptr[step] & 0xC0) == 0x80)
+                step++;
+            return step;
         }
 
         template<concepts::Character T>
@@ -49,7 +53,7 @@ export namespace nacl {
         [[nodiscard]] constexpr usize GetStringLength(Slice<const T> chars) {
             usize length = 0;
 
-            for (usize i = 0; i < chars.length(); i += GetCharStep(chars[i]))
+            for (usize i = 0; i < chars.length(); i += GetCharStep(chars.ptr() + i, chars.ptr() + chars.length()))
                 length++;
 
             return length;
@@ -121,11 +125,11 @@ export namespace nacl {
        	public:
        	    using ValueType = utf8rune;
         public:
-            [[nodiscard]] static constexpr Iterator New(Ref<const utf8char> ref) {
-                return Iterator(ref.ptr());
+            [[nodiscard]] static constexpr Iterator New(Ref<const utf8char> ref, Ref<const utf8char> end) {
+                return Iterator(ref.ptr(), end.ptr());
             }
-            [[nodiscard]] static constexpr Iterator New(const utf8char* ptr) {
-                return Iterator(ptr);
+            [[nodiscard]] static constexpr Iterator New(const utf8char* ptr, const utf8char* end) {
+                return Iterator(ptr, end);
             }
 
       		constexpr auto& operator++(void) {
@@ -150,7 +154,11 @@ export namespace nacl {
             }
 
       		[[nodiscard]] utf8rune operator*(void) const {
-      		    return Decode(NewSlice(Transmute<const ubyte*>(m_Ptr), current_char_length()));
+      		    usize step = current_char_step();
+                if (step != current_char_length())
+                    return 0xFFFD;
+
+      		    return Decode(NewSlice(Transmute<const ubyte*>(m_Ptr), step));
       		}
 
       		[[nodiscard]] constexpr Ref<const utf8char> ref(void) const { return RefOf(m_Ptr); }
@@ -166,13 +174,14 @@ export namespace nacl {
       		[[nodiscard]] constexpr bool operator<=(Iterator other) const { return m_Ptr <= other.m_Ptr; }
 
       		[[nodiscard]] constexpr usize current_char_length(void) const { return GetCharLength(*m_Ptr); }
-      		[[nodiscard]] constexpr usize current_char_step(void) const { return GetCharStep(*m_Ptr); }
+      		[[nodiscard]] constexpr usize current_char_step(void) const { return GetCharStep(m_Ptr, m_End); }
         private:
-            constexpr Iterator(const utf8char* ptr)
-            : m_Ptr(ptr)
+            constexpr Iterator(const utf8char* ptr, const utf8char* end)
+            : m_Ptr(ptr), m_End(end)
             {}
        	private:
             const utf8char* m_Ptr;
+            const utf8char* m_End;
         };
 
         void Print(Subrange<Iterator> str) {
@@ -183,7 +192,7 @@ export namespace nacl {
 
     template<>
     struct NicheTraits<utf8::Iterator> {
-        static constexpr auto None(void) { return utf8::Iterator::New(nullptr); }
+        static constexpr auto None(void) { return utf8::Iterator::New(nullptr, nullptr); }
         static constexpr bool IsSome(utf8::Iterator it) { return it.ptr() != nullptr; }
     };
 } // export namespace nacl

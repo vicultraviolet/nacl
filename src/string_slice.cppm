@@ -29,9 +29,9 @@ export namespace nacl {
         }
         [[nodiscard]] constexpr static StringSlice Of(const String& str);
 
-        [[nodiscard]] constexpr auto at(usize i) const { return Iterator::New(m_Chars.ptr()) + i; }
-        [[nodiscard]] constexpr auto begin(void) const { return Iterator::New(m_Chars.ptr()); }
-        [[nodiscard]] constexpr auto end(void) const { return Iterator::New(m_Chars.ptr() + size()); }
+        [[nodiscard]] constexpr auto at(usize i) const { return Iterator::New(m_Chars.ptr(), m_Chars.ptr() + size()) + i; }
+        [[nodiscard]] constexpr auto begin(void) const { return Iterator::New(m_Chars.ptr(), m_Chars.ptr() + size()); }
+        [[nodiscard]] constexpr auto end(void) const { return Iterator::New(m_Chars.ptr() + size(), m_Chars.ptr() + size()); }
 
         [[nodiscard]] constexpr utf8rune operator[](usize i) const { return *at(i); }
 
@@ -70,7 +70,7 @@ export namespace nacl {
             if (utf8::GetCharLength(ptr()[i]) != size() - i)
                 return false;
 
-            return *Iterator::New(ptr() + i) == rune;
+            return *Iterator::New(ptr() + i, ptr() + size()) == rune;
         }
 
         [[nodiscard]] constexpr StringSlice sub(isize begin, isize end) const {

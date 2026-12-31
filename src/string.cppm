@@ -95,9 +95,9 @@ export namespace nacl {
             return StringSlice::New(chars());
         }
 
-        [[nodiscard]] constexpr auto at(usize i) const { return Iterator::New(ptr()) + i; }
-        [[nodiscard]] constexpr auto begin(void) const { return Iterator::New(ptr()); }
-        [[nodiscard]] constexpr auto end(void) const { return Iterator::New(ptr() + size()); }
+        [[nodiscard]] constexpr auto at(usize i) const { return Iterator::New(ptr(), ptr() + size()) + i; }
+        [[nodiscard]] constexpr auto begin(void) const { return Iterator::New(ptr(), ptr() + size()); }
+        [[nodiscard]] constexpr auto end(void) const { return Iterator::New(ptr() + size(), ptr() + size()); }
 
         [[nodiscard]] constexpr utf8rune operator[](usize i) const { return *at(i); }
         template<concepts::Character T>
