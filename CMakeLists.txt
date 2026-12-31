@@ -86,5 +86,6 @@ target_sources(nacl PUBLIC
   src/chars.cppm
   src/string_slice.cppm
   src/string.cppm
+  src/encoding.cppm
   src/nacl.cppm
 )

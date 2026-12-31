@@ -27,3 +27,4 @@ export import :utf8;
 export import :chars;
 export import :string_slice;
 export import :string;
+export import :encoding;
