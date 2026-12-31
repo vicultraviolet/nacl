@@ -31,6 +31,11 @@ export namespace nacl {
 
             return 0;
         }
+        template<concepts::Character T>
+        [[nodiscard]] constexpr usize GetCharStep(T c) {
+            usize length = GetCharLength(c);
+            return length == 0 ? 1 : length;
+        }
 
         template<concepts::Character T>
         [[nodiscard]] constexpr bool IsCharsAscii(Slice<const T> chars) {
@@ -44,7 +49,7 @@ export namespace nacl {
         [[nodiscard]] constexpr usize GetStringLength(Slice<const T> chars) {
             usize length = 0;
 
-            for (usize i = 0; i < chars.length(); i += GetCharLength(chars[i]))
+            for (usize i = 0; i < chars.length(); i += GetCharStep(chars[i]))
                 length++;
 
             return length;
@@ -124,12 +129,12 @@ export namespace nacl {
             }
 
       		constexpr auto& operator++(void) {
-      		    m_Ptr += current_char_length();
+      		    m_Ptr += current_char_step();
                 return *this;
       		}
       		constexpr auto operator++(int) {
       		    auto temp = *this;
-     			m_Ptr += current_char_length();
+     			m_Ptr += current_char_step();
                	return temp;
       		}
 
@@ -161,6 +166,7 @@ export namespace nacl {
       		[[nodiscard]] constexpr bool operator<=(Iterator other) const { return m_Ptr <= other.m_Ptr; }
 
       		[[nodiscard]] constexpr usize current_char_length(void) const { return GetCharLength(*m_Ptr); }
+      		[[nodiscard]] constexpr usize current_char_step(void) const { return GetCharStep(*m_Ptr); }
         private:
             constexpr Iterator(const utf8char* ptr)
             : m_Ptr(ptr)
