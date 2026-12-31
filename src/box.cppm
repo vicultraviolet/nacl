@@ -47,11 +47,11 @@ export namespace nacl {
         Box(const Box& other) = delete;
         Box& operator=(const Box& other) = delete;
 
-        Box(Box&& other) : m_Data(AsRvalue(other.m_Data)) {}
+        Box(Box&& other) : m_Data(AsRvalue(other).release()) {}
         Box& operator=(Box&& other) {
             if (this != &other) {
                 AsRvalue(*this).discard();
-                m_Data = AsRvalue(other.m_Data);
+                m_Data = AsRvalue(other).release();
             }
             return *this;
         }
