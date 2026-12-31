@@ -162,6 +162,13 @@ export namespace nacl {
                 rune
             );
         }
+
+        [[nodiscard]] constexpr bool contains(StringSlice match, usize start = 0) const {
+            return find(match, start).is_some();
+        }
+        [[nodiscard]] constexpr bool contains(utf8rune rune, usize start) const {
+            return find(rune, start).is_some();
+        }
     private:
         template<concepts::Character T>
         constexpr explicit StringSlice(Slice<T> chars)

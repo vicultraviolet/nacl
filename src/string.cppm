@@ -10,6 +10,7 @@ import :types;
 import :utils;
 import :concepts;
 import :ref;
+import :option;
 import :aligned_heap_allocator;
 import :slice;
 import :utf8;
@@ -115,6 +116,60 @@ export namespace nacl {
 
         String& operator+=(const String& other) { append(other.chars()); return *this; }
         String& operator+=(StringSlice str) { append(str); return *this; }
+
+        [[nodiscard]] constexpr bool starts_with(StringSlice match) const {
+            return StringSlice(*this).starts_with(match);
+        }
+        [[nodiscard]] constexpr bool ends_with(StringSlice match) const {
+            return StringSlice(*this).ends_with(match);
+        }
+
+        [[nodiscard]] constexpr bool starts_with(utf8rune rune) const {
+            return StringSlice(*this).starts_with(rune);
+        }
+        [[nodiscard]] constexpr bool ends_with(utf8rune rune) const {
+            return StringSlice(*this).ends_with(rune);
+        }
+
+        [[nodiscard]] constexpr StringSlice sub(isize begin, isize end) const {
+            return StringSlice(*this).sub(begin, end);
+        }
+        [[nodiscard]] constexpr StringSlice substr(isize begin, isize end) const {
+            return StringSlice(*this).substr(begin, end);
+        }
+
+        template<typename F>
+        constexpr void split(StringSlice delimiter, F&& callback) const {
+            StringSlice(*this).split(delimiter, Preserve<F>(callback));
+        }
+        template<typename F>
+        constexpr void split(utf8rune delimiter, F&& callback) const {
+            StringSlice(*this).split(delimiter, Preserve<F>(callback));
+        }
+
+        [[nodiscard]] constexpr StringSlice trim_start(void) const {
+            return StringSlice(*this).trim_start();
+        }
+        [[nodiscard]] constexpr StringSlice trim_end(void) const {
+            return StringSlice(*this).trim_end();
+        }
+        [[nodiscard]] constexpr StringSlice trim(void) const {
+            return StringSlice(*this).trim();
+        }
+
+        [[nodiscard]] constexpr Option<Iterator> find(StringSlice match, usize start = 0) const {
+            return StringSlice(*this).find(match, start);
+        }
+        [[nodiscard]] constexpr Option<Iterator> find(utf8rune rune, usize start = 0) const {
+            return StringSlice(*this).find(rune, start);
+        }
+
+        [[nodiscard]] constexpr bool contains(StringSlice match, usize start = 0) const {
+            return StringSlice(*this).contains(match, start);
+        }
+        [[nodiscard]] constexpr bool contains(utf8rune rune, usize start = 0) const {
+            return StringSlice(*this).contains(rune, start);
+        }
 
         template<concepts::Character T>
         [[nodiscard]] String cat(Slice<T> chars) const {
