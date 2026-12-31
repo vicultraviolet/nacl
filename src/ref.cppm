@@ -5,6 +5,7 @@ module;
 export module nacl:ref;
 
 import :types;
+import :meta;
 import :concepts;
 import :niche;
 import :utils;

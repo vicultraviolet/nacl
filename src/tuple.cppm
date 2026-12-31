@@ -4,7 +4,9 @@ module;
 
 export module nacl:tuple;
 
+import :types;
 import :tags;
+import :meta;
 import :concepts;
 import :utils;
 

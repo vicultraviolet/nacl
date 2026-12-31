@@ -3,6 +3,8 @@ export module nacl:string_slice;
 import :types;
 import :concepts;
 import :utils;
+import :ref;
+import :option;
 import :slice;
 import :subrange;
 import :utf8;

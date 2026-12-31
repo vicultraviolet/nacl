@@ -4,6 +4,7 @@ module;
 
 export module nacl:allocate_bytes;
 
+import :types;
 import :allocate_aligned;
 import :ref;
 import :option;

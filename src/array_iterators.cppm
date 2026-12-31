@@ -1,6 +1,7 @@
 export module nacl:array_iterators;
 
 import :types;
+import :niche;
 import :ref;
 
 export namespace nacl {

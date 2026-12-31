@@ -7,6 +7,7 @@ module;
 export module nacl:string;
 
 import :types;
+import :utils;
 import :concepts;
 import :ref;
 import :aligned_heap_allocator;

@@ -1,5 +1,6 @@
 export module nacl:deferred;
 
+import :types;
 import :meta;
 import :utils;
 import :sequence;

@@ -6,6 +6,7 @@ module;
 export module nacl:utf8;
 
 import :types;
+import :utils;
 import :concepts;
 import :niche;
 import :ref;

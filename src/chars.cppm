@@ -4,6 +4,8 @@ import :types;
 import :concepts;
 import :ref;
 import :option;
+import :slice;
+import :subrange;
 import :utf8;
 
 export namespace nacl {

@@ -1,5 +1,6 @@
 export module nacl:slice;
 
+import :types;
 import :meta;
 import :utils;
 import :ref;

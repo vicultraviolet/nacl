@@ -1,6 +1,8 @@
 export module nacl:bounded_list;
 
 import :types;
+import :meta;
+import :concepts;
 import :utils;
 import :ref;
 import :array_iterators;

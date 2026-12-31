@@ -1,5 +1,6 @@
 export module nacl:aligned_heap_allocator;
 
+import :types;
 import :ref;
 import :allocate_bytes;
 import :utils;

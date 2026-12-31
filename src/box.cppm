@@ -2,8 +2,11 @@ export module nacl:box;
 
 import :meta;
 import :concepts;
+import :niche;
 import :utils;
 import :ref;
+import :option;
+import :downcast;
 import :aligned_heap_allocator;
 
 export namespace nacl {
