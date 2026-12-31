@@ -63,10 +63,14 @@ export namespace nacl {
             return *begin() == rune;
         }
         [[nodiscard]] constexpr bool ends_with(utf8rune rune) const {
-            if (is_empty())
+            usize i = size() - 1;
+            while (i > 0 && (ptr()[i] & 0xC0) == 0x80)
+                i--;
+
+            if (utf8::GetCharLength(ptr()[i]) != size() - i)
                 return false;
 
-            return *end() == rune;
+            return *Iterator::New(ptr() + i) == rune;
         }
 
         [[nodiscard]] constexpr StringSlice sub(isize begin, isize end) const {
@@ -87,9 +91,8 @@ export namespace nacl {
             }
 
             usize start = 0;
-            usize limit = size() < delimiter.size() ? 0 : size() - delimiter.size();
 
-            for (usize i = 0; i <= limit; ) {
+            for (usize i = 0; i + delimiter.size() <= size(); ) {
                 bool match = true;
                 for (usize j = 0; j < delimiter.size(); j++) {
                     if (ptr()[i + j] != delimiter.ptr()[j]) {
@@ -98,7 +101,7 @@ export namespace nacl {
                     }
                 }
                 if (match) {
-                    Preserve<F>(callback)(sub(start, i - start));
+                    Preserve<F>(callback)(sub(start, size() - i));
                     i += delimiter.size();
                     start = i;
                 } else {
@@ -172,12 +175,9 @@ export namespace nacl {
         auto it1 = lhs.begin();
         auto it2 = rhs.begin();
 
-        while (it1 == lhs.end()) {
-            if (*it1 != *it2)
+        for (usize i = 0; i < lhs.size(); i++) {
+            if (lhs.ptr()[i] != rhs.ptr()[i])
                 return false;
-
-            it1++;
-            it2++;
         }
 
         return true;
