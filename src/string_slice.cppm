@@ -63,6 +63,9 @@ export namespace nacl {
             return *begin() == rune;
         }
         [[nodiscard]] constexpr bool ends_with(utf8rune rune) const {
+            if (is_empty())
+                return false;
+
             usize i = size() - 1;
             while (i > 0 && (ptr()[i] & 0xC0) == 0x80)
                 i--;
