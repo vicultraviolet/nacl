@@ -156,11 +156,16 @@ export namespace nacl {
         }
 
         void reserve(usize new_capacity) {
-            NACL_ASSERT(new_capacity > m_Length,
+            NACL_ASSERT(new_capacity >= m_Length,
                 "Could not reserve memory for List: new capacity is less than current length!"
             );
             if (new_capacity == m_Capacity)
                 return;
+
+            if (new_capacity == 0) {
+                discard();
+                return;
+            }
 
             Ref<T> new_data = m_Allocator.alloc(new_capacity);
             for (usize i = 0; i < m_Length; i++) {
@@ -168,8 +173,10 @@ export namespace nacl {
                 m_Allocator.construct(current_item, AsRvalue(m_Data[i]));
             }
 
-            if (m_Data)
+            if (m_Data) {
+                clear();
                 m_Allocator.dealloc(RefOf(m_Data), m_Capacity);
+            }
             m_Capacity = new_capacity;
             m_Data = new_data.ptr();
         }
@@ -184,7 +191,8 @@ export namespace nacl {
         void discard(void) {
             clear();
 
-            m_Allocator.dealloc(RefOf(m_Data), m_Capacity);
+            if (m_Data)
+                m_Allocator.dealloc(RefOf(m_Data), m_Capacity);
             m_Data = nullptr;
             m_Capacity = 0;
         }
