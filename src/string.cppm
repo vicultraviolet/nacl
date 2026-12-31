@@ -58,9 +58,8 @@ export namespace nacl {
         }
 
         String(const String& other) {
-            if (other.is_empty())
-                _empty();
-            else
+            _empty();
+            if (!other.is_empty())
                 set(other.chars());
         }
         String& operator=(const String& other) {
