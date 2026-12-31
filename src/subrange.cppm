@@ -67,7 +67,8 @@ export namespace nacl {
         }
 
         [[nodiscard]] constexpr Option<It> find(Subrange<It> needle) {
-            for (auto it1 = m_Begin; it1 != m_End; it1++) {
+            for (auto start = m_Begin; start != m_End; start++) {
+                auto it1 = start;
                 auto it2 = needle.m_Begin;
 
                 while (it2 != needle.m_End && it1 != m_End && *it1 == *it2) {
@@ -76,7 +77,7 @@ export namespace nacl {
                 }
 
                 if (it2 == needle.m_End)
-                    return Some(it1);
+                    return Some(start);
             }
 
             return None();
