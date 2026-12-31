@@ -12,8 +12,8 @@ export namespace nacl {
     namespace chars {
         template<concepts::Character T>
         [[nodiscard]] constexpr Slice<T> Of(T* chars) {
-            Ref<T> ref = RefFromPtr(chars);
-            return NewSpan(ref, utf8::GetStringSize(ref));
+            Ref<T> ref = RefOf(chars);
+            return NewSlice(ref, utf8::GetStringSize(Ref<const T>(ref)));
         }
 
         template<typename T>
