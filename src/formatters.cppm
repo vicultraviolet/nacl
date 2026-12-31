@@ -13,6 +13,11 @@ import :ref;
 import :option;
 import :slice;
 import :subrange;
+import :utf8;
+import :tuple;
+import :list;
+import :fixed_list;
+import :bounded_list;
 import :string_slice;
 import :string;
 import :encoding;
@@ -408,6 +413,255 @@ export namespace nacl {
                 return Format("String(Short, size: {0})", x.size());
             else
                 return Format("String(Empty)");
+        }
+    };
+
+    template<>
+    class Display<utf8rune> {
+    public:
+        using ValueType = utf8rune;
+
+        [[nodiscard]] static String ToString(utf8rune x, StringSlice params) {
+            // surrogates and values past U+10FFFF are not characters
+            if ((x >= 0xD800 && x <= 0xDFFF) || x > 0x10FFFF)
+                x = 0xFFFD;
+
+            auto bytes = utf8::Encode(x);
+            return String::New(NewSlice((const ubyte*)bytes.ptr(), bytes.length()));
+        }
+    };
+
+    // a single byte is only a whole character if it is ASCII
+    template<>
+    class Display<char> {
+    public:
+        using ValueType = char;
+
+        [[nodiscard]] static String ToString(char x, StringSlice params) {
+            ubyte byte = (ubyte)x;
+            return Display<utf8rune>::ToString(byte < 0x80 ? (utf8rune)byte : 0xFFFD, params);
+        }
+    };
+
+    template<>
+    class Display<utf8char> {
+    public:
+        using ValueType = utf8char;
+
+        [[nodiscard]] static String ToString(utf8char x, StringSlice params) {
+            return Display<char>::ToString((char)x, params);
+        }
+    };
+
+#define NACL_IMPL_CHARACTER_DEBUG(TYPE, NAME) \
+    template<> \
+    class Debug<TYPE> { \
+    public: \
+        using ValueType = TYPE; \
+        \
+        [[nodiscard]] static String ToString(TYPE x, StringSlice params) { \
+            return Format1(NAME "({})", x, params); \
+        } \
+    }
+
+    NACL_IMPL_CHARACTER_DEBUG(char, "char");
+    NACL_IMPL_CHARACTER_DEBUG(utf8char, "utf8char");
+    NACL_IMPL_CHARACTER_DEBUG(utf8rune, "utf8rune");
+
+#undef NACL_IMPL_CHARACTER_DEBUG
+
+    // string literals and char arrays, which stop at the first null terminator
+    template<concepts::Character T, usize N>
+        requires (!concepts::Same<T, ubyte>) // those are numbers, not text
+    class Display<T[N]> {
+    public:
+        using ValueType = T[N];
+
+        [[nodiscard]] static String ToString(const T (&x)[N], StringSlice params) {
+            usize length = 0;
+            while (length < N && x[length] != '\0')
+                length++;
+
+            return String::New(NewSlice((const T*)x, length));
+        }
+    };
+
+#define NACL_IMPL_C_STRING_DISPLAY(TYPE) \
+    template<> \
+    class Display<TYPE> { \
+    public: \
+        using ValueType = TYPE; \
+        \
+        [[nodiscard]] static String ToString(TYPE x, StringSlice params) { \
+            if (!x) \
+                return String::Of("(null)"); \
+            \
+            return String::Of(x); \
+        } \
+    }
+
+    NACL_IMPL_C_STRING_DISPLAY(const char*);
+    NACL_IMPL_C_STRING_DISPLAY(char*);
+    NACL_IMPL_C_STRING_DISPLAY(const utf8char*);
+    NACL_IMPL_C_STRING_DISPLAY(utf8char*);
+
+#undef NACL_IMPL_C_STRING_DISPLAY
+
+    template<typename T>
+    class Display<List<T>> {
+    public:
+        using ValueType = List<T>;
+
+        [[nodiscard]] static String ToString(const List<T>& x, StringSlice params) {
+            return Display<Slice<const T>>::ToString(NewSlice(x.ptr(), x.length()), params);
+        }
+    };
+
+    template<typename T>
+    class Debug<List<T>> {
+    public:
+        using ValueType = List<T>;
+
+        [[nodiscard]] static String ToString(const List<T>& x, StringSlice params) {
+            return Format("List({0}, {1}, {2})", x.ptr(), x.length(), x.capacity());
+        }
+    };
+
+    template<typename T, usize L>
+    class Display<FixedList<T, L>> {
+    public:
+        using ValueType = FixedList<T, L>;
+
+        [[nodiscard]] static String ToString(const FixedList<T, L>& x, StringSlice params) {
+            return Display<Slice<const T>>::ToString(NewSlice(x.ptr(), x.length()), params);
+        }
+    };
+
+    template<typename T, usize L>
+    class Debug<FixedList<T, L>> {
+    public:
+        using ValueType = FixedList<T, L>;
+
+        [[nodiscard]] static String ToString(const FixedList<T, L>& x, StringSlice params) {
+            return Format("FixedList({0}, {1})", x.ptr(), x.length());
+        }
+    };
+
+    template<typename T, usize C>
+    class Display<BoundedList<T, C>> {
+    public:
+        using ValueType = BoundedList<T, C>;
+
+        [[nodiscard]] static String ToString(const BoundedList<T, C>& x, StringSlice params) {
+            return Display<Slice<const T>>::ToString(NewSlice(x.ptr(), x.length()), params);
+        }
+    };
+
+    template<typename T, usize C>
+    class Debug<BoundedList<T, C>> {
+    public:
+        using ValueType = BoundedList<T, C>;
+
+        [[nodiscard]] static String ToString(const BoundedList<T, C>& x, StringSlice params) {
+            return Format("BoundedList({0}, {1}, {2})", x.ptr(), x.length(), x.capacity());
+        }
+    };
+
+    template<typename T>
+    class Display<Option<T>> {
+    public:
+        using ValueType = Option<T>;
+
+        [[nodiscard]] static String ToString(const Option<T>& x, StringSlice params) {
+            if (x.is_none())
+                return String::Of("None");
+
+            using U = meta::RemoveReference<T>;
+            return Format1("Some({})", Display<U>::ToString(*x.ptr(), params), ""sv);
+        }
+    };
+
+    template<typename T>
+    class Debug<Option<T>> {
+    public:
+        using ValueType = Option<T>;
+
+        [[nodiscard]] static String ToString(const Option<T>& x, StringSlice params) {
+            if (x.is_none())
+                return String::Of("None");
+
+            using U = meta::RemoveReference<T>;
+            return Format1("Some({})", Debug<U>::ToString(*x.ptr(), params), ""sv);
+        }
+    };
+
+    template<typename... Signature>
+    void FormatTupleElements(
+        String& out,
+        const Tuple<Signature...>& x,
+        StringSlice params,
+        bool do_pretty,
+        bool do_inner_debug
+    ) {
+        if constexpr (sizeof...(Signature) > 0) {
+            using T = meta::RemoveReference<decltype(x.head())>;
+            using U = meta::RemoveConst<T>;
+
+            if (do_pretty)
+                out += "\n\t"sv;
+
+            if (do_inner_debug)
+                out += Debug<U>::ToString(x.head(), params);
+            else
+                out += Display<U>::ToString(x.head(), params);
+
+            if constexpr (sizeof...(Signature) > 1) {
+                out += ", "sv;
+                FormatTupleElements(out, x.tail(), params, do_pretty, do_inner_debug);
+            }
+        }
+    }
+
+    template<typename... Signature>
+    [[nodiscard]] String FormatTuple(const Tuple<Signature...>& x, StringSlice params, bool do_inner_debug) {
+        auto out = String::Of("(");
+
+        bool do_pretty = params.starts_with(U'^');
+        if (do_pretty)
+            params = params.sub(1, 0);
+
+        if (params.starts_with("*?"sv)) {
+            do_inner_debug = true;
+            params = params.sub(2, 0);
+        }
+
+        FormatTupleElements(out, x, params, do_pretty, do_inner_debug);
+
+        if (do_pretty && sizeof...(Signature) > 0)
+            out.push('\n');
+
+        out.push(')');
+
+        return out;
+    }
+
+    template<typename... Signature>
+    class Display<Tuple<Signature...>> {
+    public:
+        using ValueType = Tuple<Signature...>;
+
+        [[nodiscard]] static String ToString(const Tuple<Signature...>& x, StringSlice params) {
+            return FormatTuple(x, params, false);
+        }
+    };
+
+    template<typename... Signature>
+    class Debug<Tuple<Signature...>> {
+    public:
+        using ValueType = Tuple<Signature...>;
+
+        [[nodiscard]] static String ToString(const Tuple<Signature...>& x, StringSlice params) {
+            return FormatTuple(x, params, true);
         }
     };
 } // export namespace nacl
