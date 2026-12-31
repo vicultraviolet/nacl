@@ -5,7 +5,7 @@ import :ref;
 import :option;
 
 export namespace nacl {
-    template<typename From, typename To>
+    template<typename To, typename From>
     [[nodiscard]] Option<Ref<To>> Downcast(Ref<From> from) {
         static_assert(
             meta::IsConst<From> ? meta::IsConst<To> : true,

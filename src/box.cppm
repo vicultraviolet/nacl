@@ -60,7 +60,7 @@ export namespace nacl {
 		[[nodiscard]] constexpr operator Box<U>(void) && {
 		    Ref<T> data = AsRvalue(*this).release();
 			Ref<U> converted_data = As<Ref<U>>(data);
-    		return Box<U>::Of(converted_data);
+    		return Box<U>::New(converted_data);
 		}
 
         void discard(void) && {
@@ -125,7 +125,7 @@ export namespace nacl {
             return None();
         } else {
             (void)AsRvalue(from).release();
-            return SomeWith(Box<To>::New, to.unwrap());
+            return SomeWith(Box<To>::New, AsRvalue(to).unwrap());
         }
 	}
 
