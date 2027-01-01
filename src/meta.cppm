@@ -158,6 +158,16 @@ export namespace nacl {
         template<typename T>
         constexpr bool IsUnion = is_union<T>::value;
 
+        template<typename T>
+        struct is_polymorphic : constant<bool, __is_polymorphic(T)> {};
+        template<typename T>
+        constexpr bool IsPolymorphic = is_polymorphic<T>::value;
+
+        template<typename T>
+        struct has_virtual_destructor : constant<bool, __has_virtual_destructor(T)> {};
+        template<typename T>
+        constexpr bool HasVirtualDestructor = has_virtual_destructor<T>::value;
+
         namespace detail {
             template<class T>
             constant<bool, !IsUnion<T>> test_is_class(int T::*);

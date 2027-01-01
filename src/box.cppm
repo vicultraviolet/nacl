@@ -56,7 +56,8 @@ export namespace nacl {
             return *this;
         }
 
-        template<typename U> requires concepts::BaseOf<U, T>
+        template<typename U>
+        requires concepts::BaseOf<U, T> && meta::HasVirtualDestructor<U>
 		[[nodiscard]] constexpr operator Box<U>(void) && {
 		    Ref<T> data = AsRvalue(*this).release();
 			Ref<U> converted_data = As<Ref<U>>(data);
@@ -66,8 +67,13 @@ export namespace nacl {
         void discard(void) && {
             if (NicheTraits<Ref<T>>::IsSome(m_Data)) {
                 auto allocator = Allocator<T>::New();
+
+                Ref<T> allocation = m_Data;
+                if constexpr (meta::IsPolymorphic<T>)
+                    allocation = RefOf(As<T*>(dynamic_cast<void*>(m_Data.ptr())));
+
                 allocator.destruct(m_Data);
-                allocator.dealloc(m_Data, 1);
+                allocator.dealloc(allocation, 1);
                 m_Data = NicheTraits<Ref<T>>::None();
             }
         }
