@@ -166,7 +166,7 @@ export namespace nacl {
         [[nodiscard]] constexpr bool contains(StringSlice match, usize start = 0) const {
             return find(match, start).is_some();
         }
-        [[nodiscard]] constexpr bool contains(utf8rune rune, usize start) const {
+        [[nodiscard]] constexpr bool contains(utf8rune rune, usize start = 0) const {
             return find(rune, start).is_some();
         }
     private:
