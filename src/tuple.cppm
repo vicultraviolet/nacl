@@ -174,7 +174,7 @@ export namespace nacl {
 
     template<usize I, typename... Signature>
     [[nodiscard]] constexpr auto&& Get(Tuple<Signature...>&& t) {
-        return AsRvalue(Get<I>(t));
+        return As<meta::TupleElement<I, Tuple<Signature...>>&&>(Get<I>(t));
     }
 
     template<usize I, typename... Signature>
