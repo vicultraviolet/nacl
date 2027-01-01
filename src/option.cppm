@@ -247,7 +247,9 @@ export namespace nacl {
             if (is_none())
                 return Option<U>::None();
 
-            return Option<U>::SomeWith(Preserve<F>(fn), AsRvalue(*ptr()));
+            auto out = Option<U>::SomeWith(Preserve<F>(fn), AsRvalue(*ptr()));
+            discard();
+            return out;
         }
         template<typename F>
         [[nodiscard]] auto and_then(F&& fn) && {
@@ -256,7 +258,9 @@ export namespace nacl {
             if (is_none())
                 return R::None();
 
-            return Preserve<F>(fn)(AsRvalue(*ptr()));
+            auto out = Preserve<F>(fn)(AsRvalue(*ptr()));
+            discard();
+            return out;
         }
         template<typename F>
         [[nodiscard]] Option or_else(F&& fn) && {
@@ -273,8 +277,9 @@ export namespace nacl {
         [[nodiscard]] Option filter(F&& fn) && {
             if (is_some_and(Preserve<F>(fn)))
                 return AsRvalue(*this);
-            else
-                return Option::None();
+
+            discard();
+            return Option::None();
         }
 
         template<typename F>
