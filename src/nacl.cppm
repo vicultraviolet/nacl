@@ -12,6 +12,7 @@ export import :tuple;
 export import :deferred;
 export import :ref;
 export import :option;
+export import :result;
 export import :downcast;
 export import :allocate_aligned;
 export import :allocate_bytes;

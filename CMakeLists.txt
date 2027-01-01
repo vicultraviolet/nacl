@@ -71,6 +71,7 @@ target_sources(nacl PUBLIC
   src/deferred.cppm
   src/ref.cppm
   src/option.cppm
+  src/result.cppm
   src/downcast.cppm
   src/allocate_aligned.cppm
   src/allocate_bytes.cppm

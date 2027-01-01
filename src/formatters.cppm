@@ -10,7 +10,9 @@ import :meta;
 import :concepts;
 import :utils;
 import :ref;
+import :unit;
 import :option;
+import :result;
 import :slice;
 import :subrange;
 import :utf8;
@@ -127,6 +129,25 @@ export namespace nacl {
         else
             return Format("{0}{1}", TextEncoding_GetPrefix(encoding.encoding), encoded);
     }
+
+    template<>
+    class Display<Unit> {
+    public:
+        using ValueType = Unit;
+
+        [[nodiscard]] static String ToString(Unit x, StringSlice params) {
+            return String::Of("()");
+        }
+    };
+    template<>
+    class Debug<Unit> {
+    public:
+        using ValueType = Unit;
+
+        [[nodiscard]] static String ToString(Unit x, StringSlice params) {
+            return String::Of("Unit()");
+        }
+    };
 
     template<>
     class Display<bool> {
@@ -592,6 +613,36 @@ export namespace nacl {
 
             using U = meta::RemoveReference<T>;
             return Format1("Some({})", Debug<U>::ToString(*x.ptr(), params), ""sv);
+        }
+    };
+
+    template<typename T, typename E>
+    class Display<Result<T, E>> {
+    public:
+        using ValueType = Result<T, E>;
+
+        [[nodiscard]] static String ToString(const Result<T, E>& x, StringSlice params) {
+            if (x.is_ok())
+                return Format1("Ok({})", Display<T>::ToString(*x.ok_ptr(), params), ""sv);
+            if (x.is_err())
+                return Format1("Err({})", Display<E>::ToString(*x.err_ptr(), params), ""sv);
+
+            return String::Of("Empty");
+        }
+    };
+
+    template<typename T, typename E>
+    class Debug<Result<T, E>> {
+    public:
+        using ValueType = Result<T, E>;
+
+        [[nodiscard]] static String ToString(const Result<T, E>& x, StringSlice params) {
+            if (x.is_ok())
+                return Format1("Ok({})", Debug<T>::ToString(*x.ok_ptr(), params), ""sv);
+            if (x.is_err())
+                return Format1("Err({})", Debug<E>::ToString(*x.err_ptr(), params), ""sv);
+
+            return String::Of("Empty");
         }
     };
 
