@@ -122,7 +122,7 @@ export namespace nacl {
 
         [[nodiscard]] constexpr ResultOf make(void) const & { return call(); }
         [[nodiscard]] constexpr ResultOf make(void) & { return call(); }
-        [[nodiscard]] constexpr ResultOf make(void) && { return call(); }
+        [[nodiscard]] constexpr ResultOf make(void) && { return AsRvalue(*this).call(); }
     };
 
     template<typename F, typename... Args>
