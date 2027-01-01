@@ -55,6 +55,10 @@ export namespace nacl {
         auto out = String::Empty();
 
         while (*fmt != '\0') {
+            if ((*fmt == '{' || *fmt == '}') && fmt[1] == *fmt) {
+                out.push(*fmt);
+                fmt += 2;
+            } else
             if (*fmt == '{') {
                 fmt++;
 
@@ -145,6 +149,10 @@ export namespace nacl {
         }
 
         while (*fmt != '\0') {
+            if ((*fmt == '{' || *fmt == '}') && fmt[1] == *fmt) {
+                out.push(*fmt);
+                fmt += 2;
+            } else
             if (*fmt == '{') {
                 fmt++;
                 out += formatted;
