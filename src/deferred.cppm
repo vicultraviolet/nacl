@@ -23,7 +23,7 @@ export namespace nacl {
     [[nodiscard]] constexpr T NewFromTuple(_Tuple&& tuple) {
         return detail::NewFromTuple<T>(
             Preserve<_Tuple>(tuple),
-            MakeIndexSequence<_Tuple::Length()>{}
+            MakeIndexSequence<meta::RemoveReference<_Tuple>::Length()>{}
         );
     }
 
