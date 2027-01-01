@@ -201,7 +201,12 @@ export namespace nacl {
 
         template<concepts::Character T>
         void push(T c) {
-            reserve(max_size() + 4);
+            usize char_length = utf8::GetCharLength(c);
+            char_length = char_length == 0 ? 1 : char_length;
+
+            if ((size() + char_length) > max_size())
+                reserve(max_size() + 4);
+
             *(ptr() + size()) = c;
             set_size(size() + 1);
         }
