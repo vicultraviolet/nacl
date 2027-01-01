@@ -67,7 +67,7 @@ export namespace nacl {
             return list;
         }
         template<concepts::Maker D>
-        [[nodiscard]] static FixedList FillFrom(usize length, const D& deferred) {
+        [[nodiscard]] static FixedList FillFrom(const D& deferred) {
             FixedList list;
 
             for (usize i = 0; i < L; i++)
